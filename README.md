@@ -9,9 +9,10 @@ The live configuration that calls these modules is private and lives in
 ## Layout
 
 ```
+Jenkinsfile        the release job, releaseConfigurablePipeline()
+CHANGELOG.md       the changes of each release
 modules/
   base-vm/
-    VERSION        the version of this module, X.Y.Z, one line
     versions.tf    required_version and required_providers
     variables.tf   inputs
     main.tf        the resource
@@ -19,30 +20,43 @@ modules/
     README.md
 ```
 
-One folder is one module. One module has one version.
+One folder is one module.
 
-## Versions and tags
+## Versions and releases
 
-Each module carries its own `VERSION` file. When a change to a module reaches
-`main`, the pipeline makes a tag from the folder name and that version:
+The repository has one version, `X.Y.Z`. A release tags the whole repository,
+so one release can hold changes to more than one module. A caller selects a
+module by its path and a release by its tag: `//modules/base-vm?ref=1.0.0`.
 
-| File | Content | Tag it makes |
-| --- | --- | --- |
-| `modules/base-vm/VERSION` | `1.0.0` | `base-vm/v1.0.0` |
+`CHANGELOG.md` records each change and the reason for it. Add your entry under
+`## [Unreleased]` in the same pull request as the change, in `### Added`,
+`### Changed` or `### Fixed`.
 
-Two modules never share a version number, because the tag carries the module
-name. A pull request can change more than one module. Each one is checked and
-tagged on its own.
+To make a release:
+
+1. Make sure `CHANGELOG.md` has at least one `- ` entry under `## [Unreleased]`.
+2. In Jenkins, open the `main` job of this repository.
+3. Click **Build with Parameters**.
+4. Set `RELEASE_VERSION` to the new version, for example `1.1.0`. It must be
+   higher than the latest `X.Y.Z` tag.
+5. Start the build.
+
+The job moves the `[Unreleased]` entries under `## [X.Y.Z] - <date>`, commits
+`release: X.Y.Z` to `main`, and pushes the tag `X.Y.Z`. Push and pull request
+builds of the job do nothing.
 
 **A tag never moves and never gets deleted.** A live VM pins a tag. If a tag
-moved, a VM would change although nobody touched it. To change a module, raise
-the version and make a new tag.
+moved, a VM would change although nobody touched it. To change a module, make a
+new release.
+
+The older tags in the form `<module>/vX.Y.Z`, for example `base-vm/v1.0.0`, stay
+for the callers that still pin them. No new tag of that form is made.
 
 ## How to use a module
 
 ```hcl
 module "vm" {
-  source = "git::https://github.com/raulstechtips/proxmox-tf-vms-modules.git//modules/base-vm?ref=base-vm/v1.0.0"
+  source = "git::https://github.com/raulstechtips/proxmox-tf-vms-modules.git//modules/base-vm?ref=1.0.0"
 
   env         = "dev"
   name        = "ansible-builder"
@@ -68,27 +82,27 @@ credentials. The module supplies only the resource.
 Runners are GitHub-hosted. This repository is public, so a self-hosted runner
 is not available to it.
 
+The checks run in GitHub Actions. The release runs in Jenkins (see
+[Versions and releases](#versions-and-releases)).
+
 ### Pull request into `main`
 
 ```
-detect  ->  checks  ->  version-check
+detect  ->  checks
 ```
 
 | Job | Does | Fails when |
 | --- | --- | --- |
 | `detect` | Lists the module folders that changed | Nothing under `modules/` changed, or a module folder was deleted |
 | `checks` | `terraform fmt -check`, `init -backend=false`, `validate` for each changed module | Bad format, invalid HCL, a committed lock file, or a `backend`/`provider` block |
-| `version-check` | Compares `VERSION` against `main` | No increase, a bad format, or a version that already has a tag |
 
 ### Push to `main`
 
 ```
-detect  ->  checks  ->  tag
+detect  ->  checks
 ```
 
-`tag` creates `<module>/v<VERSION>` and a GitHub Release for each changed
-module. It is safe to run again: the same tag on the same commit is skipped,
-and the same tag on a different commit is an error.
+The same jobs as for a pull request. Nothing is tagged.
 
 ## Rules
 
@@ -98,5 +112,5 @@ and the same tag on a different commit is an error.
    the provider version for a real plan.
 3. `versions.tf` pins the provider version exactly. A `?ref=` pin must decide
    everything the module produces, and the provider is part of that.
-4. Any change inside a module folder needs a version bump, a README change
-   included. The tag is a picture of the whole folder.
+4. Any change inside a module folder needs a `CHANGELOG.md` entry, a README
+   change included. The tag is a picture of the whole repository.

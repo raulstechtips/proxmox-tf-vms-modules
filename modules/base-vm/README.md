@@ -6,7 +6,7 @@ Makes one Proxmox VM as a full clone of a template, set up by cloud-init.
 
 ```hcl
 module "vm" {
-  source = "git::https://github.com/raulstechtips/proxmox-tf-vms-modules.git//modules/base-vm?ref=base-vm/v1.0.0"
+  source = "git::https://github.com/raulstechtips/proxmox-tf-vms-modules.git//modules/base-vm?ref=1.0.0"
 
   env         = "dev"
   name        = "ansible-builder"
@@ -89,5 +89,5 @@ provider "proxmox" {
 
 ## Provider
 
-Pinned exactly to `telmate/proxmox` `3.0.1-rc3`. To move the provider, raise
-`VERSION` and make a new tag.
+Pinned exactly to `telmate/proxmox` `3.0.1-rc3`. To move the provider, change
+`versions.tf` and make a new release.
