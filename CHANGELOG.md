@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Add the optional `discard` input to `base-vm`, default `true`, passed to `disks.virtio.virtio0.disk.discard`. The guest can then return unused disk blocks to thin-provisioned storage with TRIM. Every caller that moves to this release gets discard on its virtio0 disk unless it sets `discard = false`. If Proxmox shows the disk change as pending, a full shutdown and start activates it ([DEVSECOPS-217](https://raulstechtips.atlassian.net/browse/DEVSECOPS-217))
+- Add the optional `storage` input to `base-vm`, default `local-lvm`. It is the Proxmox storage ID for the virtio0 disk and the cloud-init drive, which were fixed to `local-lvm` before. Callers that do not set it keep `local-lvm`, so their plan does not change for storage ([DEVSECOPS-78](https://raulstechtips.atlassian.net/browse/DEVSECOPS-78))
 
 ### Changed
 
