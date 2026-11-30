@@ -40,9 +40,11 @@ The VM name is built as `<env>-<name>-<agent>`. The example above makes
 | `ipconfig0` | `string` | Cloud-init network line. Example: `ip=10.0.0.10/24,gw=10.0.0.1`. |
 | `ciuser` | `string` | Default cloud-init user. |
 | `storage` | `string` | Proxmox storage ID for the VM disk and the cloud-init drive. Optional. Default: `local-lvm`. |
+| `bridge` | `string` | Proxmox bridge or SDN VNet name for the VM network card. Optional. Default: `vmbr0`. |
 
-All inputs except `discard` and `storage` are required. `discard` defaults to
-`true`. `storage` defaults to `local-lvm`.
+All inputs except `discard`, `storage` and `bridge` are required. `discard`
+defaults to `true`. `storage` defaults to `local-lvm`. `bridge` defaults to
+`vmbr0`.
 
 With `discard = true`, the guest can return unused disk blocks to
 thin-provisioned storage. The guest must run TRIM (for example, through
@@ -74,7 +76,7 @@ version. They become inputs in a later version, with these as the defaults.
 | Cloud-init drive | `ide3` |
 | Boot disk | `virtio0` |
 | SCSI controller | `virtio-scsi-pci` |
-| Network bridge | `vmbr0`, model `virtio` |
+| Network model | `virtio` |
 | CPU | `host`, 1 socket |
 | Start on boot | `true` |
 | Guest agent | on |
