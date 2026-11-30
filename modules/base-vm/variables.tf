@@ -29,6 +29,12 @@ variable "storage" {
   default     = "local-lvm"
 }
 
+variable "bridge" {
+  description = "Proxmox bridge or SDN VNet name for the VM network card. Example: vmbr0."
+  type        = string
+  default     = "vmbr0"
+}
+
 variable "clone" {
   description = "Name of the Proxmox template to clone."
   type        = string

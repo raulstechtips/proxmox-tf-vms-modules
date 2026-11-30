@@ -53,7 +53,7 @@ resource "proxmox_vm_qemu" "your-vm" {
 
   # VM Network Settings
   network {
-    bridge = "vmbr0"
+    bridge = var.bridge
     model  = "virtio"
   }
 
