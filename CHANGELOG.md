@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Dependency updates
+  - Upgrade `proxmox` from `3.0.1-rc3` to `3.0.1-rc9`.
+  - Upgrade `terraform` from `1.11.0` to `v1.17.3`.
+
 ### Fixed
 
 ## [1.1.0] - 2026-12-01
